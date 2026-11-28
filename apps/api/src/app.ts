@@ -11,11 +11,18 @@ import { createMetricsRoutes } from './routes/metrics';
 import { createNutritionRoutes, createSupplementRoutes } from './routes/nutrition';
 import { createWebhookRoutes } from './routes/webhooks';
 import { createWorkoutRoutes } from './routes/workouts';
+import {
+  lookupBarcodeOpenFoodFacts,
+  type BarcodeLookupFn,
+} from './services/barcode.service';
+import type { MealRecommenderFn } from './services/mealRecommender.service';
 import type { NutritionParserFn } from './services/aiNutrition';
 import type { WeeklyCoachNarrativeFn } from './services/weeklyCoach.service';
 
 export interface CreateAppOptions {
   parseNutrition?: NutritionParserFn;
+  recommendMeals?: MealRecommenderFn;
+  lookupBarcode?: BarcodeLookupFn;
   generateWeeklyCoachNarrative?: WeeklyCoachNarrativeFn;
   jwtSecret?: string;
   verifyToken?: TokenVerifierFn;
@@ -63,7 +70,10 @@ export function createApp(
   app.route('/api/metrics', createMetricsRoutes(resolveRepo, authMiddleware));
   app.route(
     '/api/nutrition',
-    createNutritionRoutes(resolveRepo, options?.parseNutrition, authMiddleware),
+    createNutritionRoutes(resolveRepo, options?.parseNutrition, authMiddleware, {
+      recommendMeals: options?.recommendMeals,
+      lookupBarcode: options?.lookupBarcode,
+    }),
   );
   app.route('/api/supplements', createSupplementRoutes(resolveRepo, authMiddleware));
   app.route('/api/hydration', createHydrationRoutes(resolveRepo, authMiddleware));

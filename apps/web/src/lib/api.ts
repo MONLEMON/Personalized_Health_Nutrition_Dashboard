@@ -3,6 +3,7 @@ import type {
   AddWaterLogInput,
   AppleHealthWebhookResponse,
   ApplyWeeklyCoachResponse,
+  BarcodeProductDTO,
   BodyMetricDTO,
   CopyYesterdayMealsInput,
   CopyYesterdayMealsResponse,
@@ -14,8 +15,12 @@ import type {
   DashboardBootstrapResponse,
   DashboardTodayResponse,
   GenerateWeeklyCoachInput,
+  HealthSyncBatchImportInput,
+  HealthSyncBatchResponse,
   LogSavedMealInput,
   LogSavedMealResponse,
+  MealRecommendationRequestInput,
+  MealRecommendationResponseDTO,
   MeResponseDTO,
   MetricsTrendsResponse,
   MonthlyCalendarResponse,
@@ -501,4 +506,68 @@ export async function deleteWaterLog(id: string): Promise<WaterLogSummaryDTO> {
   return request<WaterLogSummaryDTO>(`/api/hydration/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
+}
+
+export async function fetchMealRecommendations(
+  input?: Partial<MealRecommendationRequestInput>,
+): Promise<MealRecommendationResponseDTO> {
+  return request<MealRecommendationResponseDTO>(
+    '/api/nutrition/recommend',
+    {
+      method: 'POST',
+      body: JSON.stringify(input ?? {}),
+    },
+    { timeoutMs: AI_PARSE_TIMEOUT_MS },
+  );
+}
+
+export async function lookupBarcodeProduct(
+  barcode: string,
+): Promise<BarcodeProductDTO> {
+  return request<BarcodeProductDTO>(
+    `/api/nutrition/barcode/${encodeURIComponent(barcode.trim())}`,
+  );
+}
+
+export async function importHealthBatch(
+  input: HealthSyncBatchImportInput,
+): Promise<HealthSyncBatchResponse> {
+  return request<HealthSyncBatchResponse>('/api/webhooks/import-batch', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function sendHealthAutoExportTestSync(
+  apiKey: string,
+  payload: Record<string, unknown>,
+): Promise<HealthSyncBatchResponse> {
+  return request<HealthSyncBatchResponse>(
+    '/api/webhooks/health-auto-export',
+    {
+      method: 'POST',
+      headers: {
+        'X-API-Key': apiKey,
+      },
+      body: JSON.stringify(payload),
+    },
+    { skipAuth: true },
+  );
+}
+
+export async function sendGenericHealthSyncTest(
+  apiKey: string,
+  payload: Record<string, unknown>,
+): Promise<HealthSyncBatchResponse> {
+  return request<HealthSyncBatchResponse>(
+    '/api/webhooks/health-sync',
+    {
+      method: 'POST',
+      headers: {
+        'X-API-Key': apiKey,
+      },
+      body: JSON.stringify(payload),
+    },
+    { skipAuth: true },
+  );
 }

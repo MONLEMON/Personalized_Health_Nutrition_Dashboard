@@ -434,3 +434,70 @@ export interface WaterLogSummaryDTO {
   };
   entries: HydrationEntryDTO[];
 }
+
+export type MealRecommendationContext =
+  | 'ANY'
+  | 'THAI_STREET'
+  | 'CONVENIENCE_STORE'
+  | 'HOME_COOKED'
+  | 'HIGH_PROTEIN_SNACK';
+
+export interface MealRecommendationItemDTO {
+  name: string;
+  subtitle: string;
+  portionDesc: string;
+  sourceHint: string;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  matchScore: number;
+  reason: string;
+  mealType: LoggableMealType;
+}
+
+export interface MealRecommendationResponseDTO {
+  remainingBefore: {
+    calories: number;
+    proteinG: number;
+    carbsG: number;
+    fatG: number;
+  };
+  context: MealRecommendationContext;
+  coachTip: string;
+  source: 'AI' | 'FALLBACK';
+  suggestions: MealRecommendationItemDTO[];
+}
+
+export interface BarcodeProductDTO {
+  barcode: string;
+  found: boolean;
+  productName: string;
+  brand: string | null;
+  servingSizeLabel: string;
+  basis: 'serving' | '100g';
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  imageUrl: string | null;
+  source: 'OPEN_FOOD_FACTS';
+}
+
+export type HealthSyncSource =
+  | 'APPLE_HEALTH'
+  | 'HEALTH_AUTO_EXPORT'
+  | 'HEALTH_CONNECT'
+  | 'SAMSUNG_HEALTH'
+  | 'CSV_IMPORT';
+
+export interface HealthSyncBatchResponse {
+  ok: true;
+  source: HealthSyncSource;
+  days_synced: number;
+  updated_dates: string[];
+  updated_fields_count: number;
+  latest_dynamic_tdee: number | null;
+  latest_target_calories: number | null;
+  synced_at: string;
+}

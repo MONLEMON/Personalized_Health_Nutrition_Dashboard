@@ -1,14 +1,17 @@
 import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import {
+  BarcodeCodeParamSchema,
   CopyYesterdayMealsSchema,
   CreateBatchNutritionLogsSchema,
   CreateSavedMealSchema,
   HydrationQuerySchema,
   LogSavedMealSchema,
+  MealRecommendationRequestSchema,
   createNutritionLogSchema,
   toggleSupplementSchema,
   updateNutritionLogSchema,
   type CreateBatchNutritionLogsInput,
+  type LoggableMealType,
 } from '@health-dash/shared';
 import { z, type ZodTypeDef } from 'zod';
 import { getRepository, type HealthRepository } from '../db/repository';
@@ -20,7 +23,29 @@ import {
   type NutritionParserFn,
   type ParseNutritionInput,
 } from '../services/aiNutrition';
+import {
+  BarcodeLookupError,
+  lookupBarcodeOpenFoodFacts,
+  type BarcodeLookupFn,
+} from '../services/barcode.service';
+import {
+  recommendMealsWithGemini,
+  type MealRecommenderFn,
+} from '../services/mealRecommender.service';
 import { validateJsonBody } from './validation';
+
+function inferBangkokMealType(): LoggableMealType {
+  const hourStr = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Bangkok',
+    hour: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date());
+  const hour = Number(hourStr);
+  if (hour >= 5 && hour < 11) return 'breakfast';
+  if (hour >= 11 && hour < 15) return 'lunch';
+  if (hour >= 15 && hour < 18) return 'snack';
+  return 'dinner';
+}
 
 async function validateOptionalJsonBody<T>(
   c: Context,
@@ -60,8 +85,14 @@ export function createNutritionRoutes(
   resolveRepo: () => HealthRepository = getRepository,
   parseNutrition: NutritionParserFn = parseNutritionWithGemini,
   authMiddleware: MiddlewareHandler<AuthAppEnv> = createAuthMiddleware(),
+  options?: {
+    recommendMeals?: MealRecommenderFn;
+    lookupBarcode?: BarcodeLookupFn;
+  },
 ) {
   const router = new Hono<AuthAppEnv>();
+  const recommendMeals = options?.recommendMeals ?? recommendMealsWithGemini;
+  const lookupBarcode = options?.lookupBarcode ?? lookupBarcodeOpenFoodFacts;
   router.use('*', authMiddleware);
 
   router.post('/parse', async (c) => {
@@ -160,6 +191,57 @@ export function createNutritionRoutes(
       },
       201,
     );
+  });
+
+  router.post('/recommend', async (c) => {
+    const validated = await validateOptionalJsonBody(
+      c,
+      MealRecommendationRequestSchema,
+    );
+    if (!validated.ok) return validated.response;
+
+    const userId = c.get('userId');
+    const repo = resolveRepo();
+    const dashboard = await repo.getTodayData(userId, validated.data.date);
+    const saved = await repo.listSavedAndRecentMeals(userId, dashboard.date);
+
+    const result = await recommendMeals({
+      remainingCalories: Math.round(dashboard.energy.remainingCalories),
+      remainingProteinG: dashboard.macros.protein.remaining,
+      remainingCarbsG: dashboard.macros.carbs.remaining,
+      remainingFatG: dashboard.macros.fat.remaining,
+      goalType: dashboard.goal.goalType,
+      context: validated.data.context ?? 'ANY',
+      mealType: validated.data.mealType ?? inferBangkokMealType(),
+      preferenceNote: validated.data.preferenceNote,
+      excludeNames: validated.data.excludeNames,
+      savedMealNames: saved.savedMeals.map((s) => s.name),
+    });
+
+    return c.json(result, 200);
+  });
+
+  router.get('/barcode/:code', async (c) => {
+    const parsedCode = BarcodeCodeParamSchema.safeParse(c.req.param('code'));
+    if (!parsedCode.success) {
+      return c.json(
+        {
+          error: 'Invalid barcode format. Expected 8-14 digits.',
+          details: parsedCode.error.flatten(),
+        },
+        400,
+      );
+    }
+
+    try {
+      const product = await lookupBarcode(parsedCode.data);
+      return c.json(product, 200);
+    } catch (err) {
+      if (err instanceof BarcodeLookupError) {
+        return c.json({ error: err.message }, err.statusCode);
+      }
+      throw err;
+    }
   });
 
   router.get('/saved', async (c) => {

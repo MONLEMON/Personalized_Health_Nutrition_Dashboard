@@ -13,6 +13,7 @@ import type {
   CopyYesterdayMealsResponse,
   DashboardBootstrapResponse,
   DashboardTodayResponse,
+  HealthSyncSource,
   HydrationEntryDTO,
   LogSavedMealResponse,
   MacroProgress,
@@ -254,6 +255,7 @@ export interface HealthRepository {
   syncAppleHealth(
     userId: string,
     payload: AppleHealthWebhookPayload,
+    source?: HealthSyncSource,
   ): Promise<AppleHealthWebhookResponse>;
   getAppleHealthSyncStatus(userId: string): Promise<SyncStatusDTO>;
   updateSupplementStack(
@@ -1846,6 +1848,7 @@ export class InMemoryHealthRepository implements HealthRepository {
   async syncAppleHealth(
     userId: string,
     payload: AppleHealthWebhookPayload,
+    source: HealthSyncSource = 'APPLE_HEALTH',
   ): Promise<AppleHealthWebhookResponse> {
     const user = this.requireUser(userId);
     const recordedDate = payload.recorded_date ?? getBangkokDateString();
@@ -1919,7 +1922,7 @@ export class InMemoryHealthRepository implements HealthRepository {
     user.syncLogs.push({
       id: `sync-${crypto.randomUUID()}`,
       userId,
-      source: 'APPLE_HEALTH',
+      source,
       payloadSummary: {
         recorded_date: recordedDate,
         synced_fields: updatedFields,
@@ -1941,9 +1944,7 @@ export class InMemoryHealthRepository implements HealthRepository {
   async getAppleHealthSyncStatus(userId: string): Promise<SyncStatusDTO> {
     const user = this.users.get(userId);
     const logs = user
-      ? user.syncLogs.filter(
-          (entry) => entry.userId === userId && entry.source === 'APPLE_HEALTH',
-        )
+      ? user.syncLogs.filter((entry) => entry.userId === userId)
       : [];
 
     if (logs.length === 0) {
@@ -3482,6 +3483,7 @@ export class PostgresHealthRepository implements HealthRepository {
   async syncAppleHealth(
     userId: string,
     payload: AppleHealthWebhookPayload,
+    source: HealthSyncSource = 'APPLE_HEALTH',
   ): Promise<AppleHealthWebhookResponse> {
     await this.requireProfileRow(userId);
     const recordedDate = payload.recorded_date ?? getBangkokDateString();
@@ -3587,7 +3589,7 @@ export class PostgresHealthRepository implements HealthRepository {
       await tx.insert(syncLogs).values({
         id: `sync-${crypto.randomUUID()}`,
         userId,
-        source: 'APPLE_HEALTH',
+        source,
         payloadSummary: {
           recorded_date: recordedDate,
           synced_fields: updatedFields,
@@ -3611,7 +3613,7 @@ export class PostgresHealthRepository implements HealthRepository {
     const [latest] = await this.db
       .select()
       .from(syncLogs)
-      .where(and(eq(syncLogs.userId, userId), eq(syncLogs.source, 'APPLE_HEALTH')))
+      .where(eq(syncLogs.userId, userId))
       .orderBy(desc(syncLogs.syncedAt))
       .limit(1);
 

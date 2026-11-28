@@ -70,6 +70,11 @@ const ProfileSummaryCard = lazy(() =>
     default: mod.ProfileSummaryCard,
   })),
 );
+const MealRecommenderModal = lazy(() =>
+  import('./components/MealRecommenderModal').then((mod) => ({
+    default: mod.MealRecommenderModal,
+  })),
+);
 
 function CardSkeleton({ className = 'h-72' }: { className?: string }) {
   return (
@@ -352,6 +357,7 @@ export function App() {
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [supplementManagerOpen, setSupplementManagerOpen] = useState(false);
   const [profileSettingsOpen, setProfileSettingsOpen] = useState(false);
+  const [mealRecommenderOpen, setMealRecommenderOpen] = useState(false);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
   const [mobileTab, setMobileTab] = useState<MobileTab>('dashboard');
 
@@ -600,7 +606,11 @@ export function App() {
               mobileTab === 'dashboard' ? 'block' : 'hidden md:block'
             }`}
           >
-            <MacroRingsCard energy={dashboard.energy} macros={dashboard.macros} />
+            <MacroRingsCard
+              energy={dashboard.energy}
+              macros={dashboard.macros}
+              onOpenMealRecommender={() => setMealRecommenderOpen(true)}
+            />
           </div>
 
           <div
@@ -892,6 +902,24 @@ export function App() {
               await saveProfileSettings(input);
               bumpCalendar();
             }}
+          />
+        </Suspense>
+      ) : null}
+
+      {mealRecommenderOpen ? (
+        <Suspense fallback={null}>
+          <MealRecommenderModal
+            isOpen={mealRecommenderOpen}
+            energy={dashboard.energy}
+            macros={dashboard.macros}
+            goalType={dashboard.goal.goalType}
+            isDemoFallback={isDemoFallback}
+            onClose={() => setMealRecommenderOpen(false)}
+            onLogMeal={async (input) => {
+              await logMeal(input);
+              bumpCalendar();
+            }}
+            onSaveAsFavorite={createSavedMeal}
           />
         </Suspense>
       ) : null}

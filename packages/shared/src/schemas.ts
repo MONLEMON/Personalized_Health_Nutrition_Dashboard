@@ -298,6 +298,40 @@ export const HydrationQuerySchema = z.object({
   date: isoDateField.optional(),
 });
 
+export const MealRecommendationContextSchema = z.enum([
+  'ANY',
+  'THAI_STREET',
+  'CONVENIENCE_STORE',
+  'HOME_COOKED',
+  'HIGH_PROTEIN_SNACK',
+]);
+
+export const MealRecommendationRequestSchema = z.object({
+  context: MealRecommendationContextSchema.default('ANY'),
+  mealType: loggableMealTypeEnum.optional(),
+  date: isoDateField.optional(),
+  preferenceNote: z.string().trim().max(160).optional(),
+  excludeNames: z.array(z.string().trim().min(1).max(120)).max(10).optional(),
+});
+
+export const BarcodeCodeParamSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{8,14}$/, 'Barcode must be 8-14 digits');
+
+export const HealthSyncSourceSchema = z.enum([
+  'APPLE_HEALTH',
+  'HEALTH_AUTO_EXPORT',
+  'HEALTH_CONNECT',
+  'SAMSUNG_HEALTH',
+  'CSV_IMPORT',
+]);
+
+export const HealthSyncBatchImportSchema = z.object({
+  source: HealthSyncSourceSchema.default('SAMSUNG_HEALTH'),
+  entries: z.array(AppleHealthWebhookPayloadSchema).min(1).max(180),
+});
+
 export type CreateNutritionLogInput = z.infer<typeof createNutritionLogSchema>;
 export type CreateWorkoutLogInput = z.infer<typeof createWorkoutLogSchema>;
 export type ToggleSupplementInput = z.infer<typeof toggleSupplementSchema>;
@@ -324,3 +358,5 @@ export type LogSavedMealInput = z.infer<typeof LogSavedMealSchema>;
 export type CopyYesterdayMealsInput = z.infer<typeof CopyYesterdayMealsSchema>;
 export type AddWaterLogInput = z.infer<typeof AddWaterLogSchema>;
 export type HydrationQueryInput = z.infer<typeof HydrationQuerySchema>;
+export type MealRecommendationRequestInput = z.infer<typeof MealRecommendationRequestSchema>;
+export type HealthSyncBatchImportInput = z.infer<typeof HealthSyncBatchImportSchema>;

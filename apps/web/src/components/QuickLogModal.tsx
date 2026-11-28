@@ -33,6 +33,7 @@ import {
   Loader2,
   Plus,
   RotateCcw,
+  ScanBarcode,
   Sparkles,
   Star,
   Trash2,
@@ -40,6 +41,8 @@ import {
   X,
 } from 'lucide-react';
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useId,
@@ -52,7 +55,13 @@ import {
 import { ApiError, parseNutritionWithAI } from '../lib/api';
 import { resizeImageForUpload, type ResizedImageResult } from '../lib/imageResize';
 
-export type QuickLogTab = 'ai' | 'saved' | 'meal' | 'workout';
+const BarcodeScannerPanel = lazy(() =>
+  import('./BarcodeScannerPanel').then((mod) => ({
+    default: mod.BarcodeScannerPanel,
+  })),
+);
+
+export type QuickLogTab = 'ai' | 'scan' | 'saved' | 'meal' | 'workout';
 
 export interface QuickLogModalProps {
   isOpen: boolean;
@@ -1005,9 +1014,9 @@ export function QuickLogModal({
           </button>
         </div>
 
-        {/* 4-Way Segmented Tab Switcher (hidden when editing an existing meal) */}
+        {/* 5-Way Segmented Tab Switcher (hidden when editing an existing meal) */}
         {!isEditingMeal ? (
-          <div className="mt-4 grid grid-cols-4 gap-1 rounded-2xl border border-white/5 bg-[#0A0C10]/80 p-1">
+          <div className="mt-4 grid grid-cols-5 gap-1 rounded-2xl border border-white/5 bg-[#0A0C10]/80 p-1">
             <button
               type="button"
               disabled={busy}
@@ -1015,7 +1024,7 @@ export function QuickLogModal({
                 setActiveTab('ai');
                 setError(null);
               }}
-              className={`flex min-h-[44px] min-w-0 items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold whitespace-nowrap transition sm:gap-1.5 sm:px-2 sm:text-xs ${
+              className={`flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold whitespace-nowrap transition sm:flex-row sm:gap-1.5 sm:px-2 sm:py-0 sm:text-xs ${
                 activeTab === 'ai'
                   ? 'bg-gradient-to-r from-[#2EE6A6] to-[#38BDF8] text-[#081016] shadow'
                   : 'text-slate-400 hover:text-white'
@@ -1028,10 +1037,26 @@ export function QuickLogModal({
               type="button"
               disabled={busy}
               onClick={() => {
+                setActiveTab('scan');
+                setError(null);
+              }}
+              className={`flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold whitespace-nowrap transition sm:flex-row sm:gap-1.5 sm:px-2 sm:py-0 sm:text-xs ${
+                activeTab === 'scan'
+                  ? 'bg-gradient-to-r from-[#38BDF8] to-[#2EE6A6] text-[#081016] shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <ScanBarcode className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Scan</span>
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
                 setActiveTab('saved');
                 setError(null);
               }}
-              className={`flex min-h-[44px] min-w-0 items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold whitespace-nowrap transition sm:gap-1.5 sm:px-2 sm:text-xs ${
+              className={`flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold whitespace-nowrap transition sm:flex-row sm:gap-1.5 sm:px-2 sm:py-0 sm:text-xs ${
                 activeTab === 'saved'
                   ? 'bg-[#38BDF8] text-[#081016] shadow'
                   : 'text-slate-400 hover:text-white'
@@ -1047,7 +1072,7 @@ export function QuickLogModal({
                 setActiveTab('meal');
                 setError(null);
               }}
-              className={`flex min-h-[44px] min-w-0 items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold whitespace-nowrap transition sm:gap-1.5 sm:px-2 sm:text-xs ${
+              className={`flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold whitespace-nowrap transition sm:flex-row sm:gap-1.5 sm:px-2 sm:py-0 sm:text-xs ${
                 activeTab === 'meal'
                   ? 'bg-[#2EE6A6] text-[#081016] shadow'
                   : 'text-slate-400 hover:text-white'
@@ -1063,7 +1088,7 @@ export function QuickLogModal({
                 setActiveTab('workout');
                 setError(null);
               }}
-              className={`flex min-h-[44px] min-w-0 items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold whitespace-nowrap transition sm:gap-1.5 sm:px-2 sm:text-xs ${
+              className={`flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold whitespace-nowrap transition sm:flex-row sm:gap-1.5 sm:px-2 sm:py-0 sm:text-xs ${
                 activeTab === 'workout'
                   ? 'bg-[#FFB020] text-[#081016] shadow'
                   : 'text-slate-400 hover:text-white'
@@ -1072,6 +1097,37 @@ export function QuickLogModal({
               <Dumbbell className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">Workout</span>
             </button>
+          </div>
+        ) : null}
+
+        {/* TAB: BARCODE SCANNER */}
+        {!isEditingMeal && activeTab === 'scan' ? (
+          <div className="mt-4 min-w-0">
+            <Suspense
+              fallback={
+                <div className="flex min-h-[200px] items-center justify-center rounded-2xl border border-white/10 bg-[#0A0C10]/80 text-xs text-slate-400">
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#38BDF8]" />
+                  Loading barcode scanner…
+                </div>
+              }
+            >
+              <BarcodeScannerPanel
+                onLogProduct={onSubmitMeal}
+                onSaveFavorite={onCreateSavedMeal}
+                onCloseModal={onClose}
+                busy={busy}
+                onFallbackToAiLabel={(code) => {
+                  setAiStep('input');
+                  setAiText(
+                    code
+                      ? `อ่านฉลากโภชนาการ (บาร์โค้ด ${code}) กินทั้งซอง/ขวด`
+                      : 'อ่านฉลากโภชนาการจากรูป',
+                  );
+                  setError(null);
+                  setActiveTab('ai');
+                }}
+              />
+            </Suspense>
           </div>
         ) : null}
 
