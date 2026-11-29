@@ -8,6 +8,7 @@ import type {
 } from '@health-dash/shared';
 import { Activity, CalendarDays, Flame, Gauge, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import { BentoCard } from './BentoCard';
+import { useTheme } from '../contexts/ThemeContext';
 
 export interface HeroStatusCardProps {
   readiness: ReadinessSummary;
@@ -20,6 +21,7 @@ export interface HeroStatusCardProps {
 
 interface StatusTheme {
   accentHex: string;
+  lightAccentHex: string;
   secondaryHex: string;
   glowBg: string;
   badgeClass: string;
@@ -31,28 +33,34 @@ interface StatusTheme {
 const STATUS_THEMES: Record<ReadinessStatus, StatusTheme> = {
   optimal: {
     accentHex: '#2EE6A6',
+    lightAccentHex: '#059669',
     secondaryHex: '#0FA974',
     glowBg: 'rgba(46, 230, 166, 0.16)',
-    badgeClass: 'border-[#2EE6A6]/30 bg-[#2EE6A6]/12 text-[#2EE6A6]',
-    dotClass: 'bg-[#2EE6A6]',
+    badgeClass:
+      'border-[#059669]/30 bg-[#059669]/10 text-[#059669] dark:border-[#2EE6A6]/30 dark:bg-[#2EE6A6]/12 dark:text-[#2EE6A6]',
+    dotClass: 'bg-[#059669] dark:bg-[#2EE6A6]',
     accentGlow: 'mint',
     label: 'Optimal',
   },
   moderate: {
     accentHex: '#FFB020',
+    lightAccentHex: '#D97706',
     secondaryHex: '#D97706',
     glowBg: 'rgba(255, 176, 32, 0.16)',
-    badgeClass: 'border-[#FFB020]/30 bg-[#FFB020]/12 text-[#FFB020]',
-    dotClass: 'bg-[#FFB020]',
+    badgeClass:
+      'border-[#D97706]/30 bg-[#D97706]/10 text-[#B45309] dark:border-[#FFB020]/30 dark:bg-[#FFB020]/12 dark:text-[#FFB020]',
+    dotClass: 'bg-[#D97706] dark:bg-[#FFB020]',
     accentGlow: 'amber',
     label: 'Moderate',
   },
   overload: {
     accentHex: '#FF5C6C',
+    lightAccentHex: '#E11D48',
     secondaryHex: '#E11D48',
     glowBg: 'rgba(255, 92, 108, 0.18)',
-    badgeClass: 'border-[#FF5C6C]/30 bg-[#FF5C6C]/12 text-[#FF5C6C]',
-    dotClass: 'bg-[#FF5C6C]',
+    badgeClass:
+      'border-[#E11D48]/30 bg-[#E11D48]/10 text-[#E11D48] dark:border-[#FF5C6C]/30 dark:bg-[#FF5C6C]/12 dark:text-[#FF5C6C]',
+    dotClass: 'bg-[#E11D48] dark:bg-[#FF5C6C]',
     accentGlow: 'coral',
     label: 'Overload',
   },
@@ -71,12 +79,23 @@ const TRAINING_LOAD_LABELS: Record<ReadinessSummary['trainingLoadLevel'], string
   high: 'High Output',
 };
 
-function StatusOrb({ status, score }: { status: ReadinessStatus; score: number }) {
+function StatusOrb({
+  status,
+  score,
+  isLight,
+}: {
+  status: ReadinessStatus;
+  score: number;
+  isLight: boolean;
+}) {
   const theme = STATUS_THEMES[status];
   const clampedScore = Math.max(0, Math.min(100, score));
   const radius = 64;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - clampedScore / 100);
+  const progressColor = isLight ? theme.lightAccentHex : theme.accentHex;
+  const outerTrackStroke = isLight ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.07)';
+  const orbBorderStroke = isLight ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.28)';
 
   return (
     <div className="relative flex h-32 w-32 shrink-0 items-center justify-center sm:h-44 sm:w-44">
@@ -100,7 +119,7 @@ function StatusOrb({ status, score }: { status: ReadinessStatus; score: number }
             <stop offset="100%" stopColor={theme.secondaryHex} stopOpacity="0.88" />
           </radialGradient>
           <filter id={`orb-glow-${status}`} x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feGaussianBlur stdDeviation={isLight ? '2.5' : '4'} result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -114,8 +133,8 @@ function StatusOrb({ status, score }: { status: ReadinessStatus; score: number }
           cy="80"
           r="75"
           fill="none"
-          stroke={theme.accentHex}
-          strokeOpacity="0.14"
+          stroke={progressColor}
+          strokeOpacity={isLight ? '0.2' : '0.14'}
           strokeWidth="1"
         />
         <circle
@@ -123,7 +142,7 @@ function StatusOrb({ status, score }: { status: ReadinessStatus; score: number }
           cy="80"
           r="64"
           fill="none"
-          stroke="rgba(255,255,255,0.07)"
+          stroke={outerTrackStroke}
           strokeWidth="4"
         />
 
@@ -133,7 +152,7 @@ function StatusOrb({ status, score }: { status: ReadinessStatus; score: number }
           cy="80"
           r={radius}
           fill="none"
-          stroke={theme.accentHex}
+          stroke={progressColor}
           strokeWidth="4.5"
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -150,7 +169,7 @@ function StatusOrb({ status, score }: { status: ReadinessStatus; score: number }
             cy="80"
             r="46"
             fill={`url(#orb-grad-${status})`}
-            stroke="rgba(255,255,255,0.28)"
+            stroke={orbBorderStroke}
             strokeWidth="1.25"
           />
 
@@ -219,6 +238,8 @@ export function HeroStatusCard({
   profileName,
   weeklyBudget,
 }: HeroStatusCardProps) {
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === 'light';
   const theme = STATUS_THEMES[readiness.status];
   const formulaLabel =
     energy.bmrFormula === 'katch_mcardle' ? 'Katch-McArdle' : 'Mifflin-St Jeor';
@@ -230,10 +251,10 @@ export function HeroStatusCard({
 
   const cyclingPillClass =
     energy.cyclingDayType === 'high'
-      ? 'border-[#2EE6A6]/35 bg-gradient-to-r from-[#2EE6A6]/15 to-[#38BDF8]/15 text-[#2EE6A6]'
+      ? 'border-[#059669]/30 bg-gradient-to-r from-[#059669]/10 to-[#0284C7]/10 text-[#059669] dark:border-[#2EE6A6]/35 dark:from-[#2EE6A6]/15 dark:to-[#38BDF8]/15 dark:text-[#2EE6A6]'
       : energy.cyclingDayType === 'low'
-        ? 'border-[#FFB020]/35 bg-[#FFB020]/12 text-[#FFB020]'
-        : 'border-white/15 bg-white/[0.05] text-slate-200';
+        ? 'border-[#D97706]/30 bg-[#D97706]/10 text-[#B45309] dark:border-[#FFB020]/35 dark:bg-[#FFB020]/12 dark:text-[#FFB020]'
+        : 'border-slate-200 bg-slate-100 text-slate-700 dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-200';
 
   const weeklyOver = weeklyBudget ? weeklyBudget.weeklyRemainingCalories < 0 : false;
   const weeklyProgressPct =
@@ -246,7 +267,7 @@ export function HeroStatusCard({
       <div className="flex min-w-0 flex-col gap-5 sm:gap-6 lg:flex-row lg:items-center lg:justify-between">
         {/* Left: Companion Orb + Core Readiness Copy */}
         <div className="flex min-w-0 flex-col items-center gap-5 sm:flex-row sm:items-center sm:gap-7">
-          <StatusOrb status={readiness.status} score={readiness.score} />
+          <StatusOrb status={readiness.status} score={readiness.score} isLight={isLight} />
 
           <div className="flex min-w-0 max-w-full flex-col items-center text-center sm:items-start sm:text-left">
             <div className="mb-2 flex max-w-full flex-wrap items-center justify-center gap-1.5 sm:justify-start sm:gap-2">
@@ -257,15 +278,15 @@ export function HeroStatusCard({
                 <span className="truncate">{readiness.badge}</span>
               </span>
 
-              <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-slate-300">
-                <Sparkles className="h-3 w-3 shrink-0 text-slate-400" />
+              <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-slate-100/90 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+                <Sparkles className="h-3 w-3 shrink-0 text-slate-500 dark:text-slate-400" />
                 <span className="truncate">
                   {GOAL_BADGE_LABELS[goal.goalType]} ({adjustmentText})
                 </span>
               </span>
 
-              <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-slate-300">
-                <ShieldCheck className="h-3 w-3 shrink-0 text-[#38BDF8]" />
+              <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-slate-100/90 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+                <ShieldCheck className="h-3 w-3 shrink-0 text-[#0284C7] dark:text-[#38BDF8]" />
                 <span className="truncate">{formulaLabel}</span>
               </span>
 
@@ -281,40 +302,40 @@ export function HeroStatusCard({
 
             <div className="flex max-w-full flex-wrap items-baseline justify-center gap-x-3 gap-y-1 sm:justify-start">
               <span
-                className="tabular-nums text-5xl font-bold tracking-tight text-white sm:text-6xl"
-                style={{ textShadow: `0 0 28px ${theme.glowBg}` }}
+                className="tabular-nums text-5xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-6xl"
+                style={{ textShadow: isLight ? 'none' : `0 0 28px ${theme.glowBg}` }}
               >
                 {readiness.score}
               </span>
-              <span className="text-sm font-medium text-slate-400">
+              <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
                 / 100 Readiness{profileName ? ` · ${profileName}` : ''}
               </span>
             </div>
 
-            <h1 className="mt-2 max-w-full break-words text-lg font-semibold tracking-tight text-white sm:text-xl">
+            <h1 className="mt-2 max-w-full break-words text-lg font-semibold tracking-tight text-slate-900 dark:text-white sm:text-xl">
               {readiness.headline}
             </h1>
-            <p className="mt-1 max-w-xl break-words text-sm leading-relaxed text-slate-400">
+            <p className="mt-1 max-w-xl break-words text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               {readiness.summary}
             </p>
 
             {/* Adherence & Body Snapshot */}
-            <div className="mt-3 flex max-w-full flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-xs text-slate-400 sm:justify-start sm:gap-x-4">
+            <div className="mt-3 flex max-w-full flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400 sm:justify-start sm:gap-x-4">
               <span className="tabular-nums">
                 Calorie Adherence:{' '}
-                <strong className="font-semibold text-slate-200">
+                <strong className="font-semibold text-slate-800 dark:text-slate-200">
                   {readiness.calorieAdherencePct}%
                 </strong>
               </span>
               <span className="tabular-nums">
                 Protein Adherence:{' '}
-                <strong className="font-semibold text-[#2EE6A6]">
+                <strong className="font-semibold text-[#059669] dark:text-[#2EE6A6]">
                   {readiness.proteinAdherencePct}%
                 </strong>
               </span>
               <span className="tabular-nums">
                 Weight:{' '}
-                <strong className="font-semibold text-slate-200">
+                <strong className="font-semibold text-slate-800 dark:text-slate-200">
                   {latestMetric.weightKg.toFixed(1)} kg
                 </strong>
                 {energy.leanBodyMassKg !== null && (
@@ -323,7 +344,7 @@ export function HeroStatusCard({
               </span>
               <span>
                 Load:{' '}
-                <strong className="font-semibold text-slate-200">
+                <strong className="font-semibold text-slate-800 dark:text-slate-200">
                   {TRAINING_LOAD_LABELS[readiness.trainingLoadLevel]}
                 </strong>
               </span>
@@ -333,9 +354,9 @@ export function HeroStatusCard({
 
         {/* Right: Compact Energy Metrics Strip */}
         <div className="grid min-w-0 grid-cols-3 gap-2 sm:gap-3 lg:w-[380px] lg:shrink-0">
-          <div className="min-w-0 rounded-2xl border border-white/5 bg-[#0F131C]/90 p-2.5 sm:p-3.5">
-            <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-slate-400 sm:gap-1.5 sm:text-[11px] sm:tracking-wider">
-              <Gauge className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />
+          <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-2.5 dark:border-white/5 dark:bg-[#0F131C]/90 sm:p-3.5">
+            <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 sm:gap-1.5 sm:text-[11px] sm:tracking-wider">
+              <Gauge className="h-3.5 w-3.5 shrink-0 text-[#0284C7] dark:text-[#38BDF8]" />
               <span className="truncate">
                 {energy.tdeeMode === 'FIXED_STATIC'
                   ? 'Static TDEE'
@@ -344,7 +365,7 @@ export function HeroStatusCard({
                     : 'Dynamic TDEE'}
               </span>
             </div>
-            <div className="tabular-nums mt-1.5 text-base font-bold text-white sm:mt-2 sm:text-2xl">
+            <div className="tabular-nums mt-1.5 text-base font-bold text-slate-900 dark:text-white sm:mt-2 sm:text-2xl">
               {energy.dynamicTdee.toLocaleString()}
             </div>
             <div className="tabular-nums mt-0.5 truncate text-[10px] text-slate-500 sm:text-[11px]">
@@ -352,12 +373,12 @@ export function HeroStatusCard({
             </div>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-white/5 bg-[#0F131C]/90 p-2.5 sm:p-3.5">
-            <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-slate-400 sm:gap-1.5 sm:text-[11px] sm:tracking-wider">
-              <Flame className="h-3.5 w-3.5 shrink-0 text-[#FFB020]" />
+          <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-2.5 dark:border-white/5 dark:bg-[#0F131C]/90 sm:p-3.5">
+            <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 sm:gap-1.5 sm:text-[11px] sm:tracking-wider">
+              <Flame className="h-3.5 w-3.5 shrink-0 text-[#D97706] dark:text-[#FFB020]" />
               <span className="truncate">Active Burn</span>
             </div>
-            <div className="tabular-nums mt-1.5 text-base font-bold text-[#FFB020] sm:mt-2 sm:text-2xl">
+            <div className="tabular-nums mt-1.5 text-base font-bold text-[#D97706] dark:text-[#FFB020] sm:mt-2 sm:text-2xl">
               +{energy.activeCalories.toLocaleString()}
             </div>
             <div className="mt-0.5 truncate text-[10px] text-slate-500 sm:text-[11px]">
@@ -365,16 +386,22 @@ export function HeroStatusCard({
             </div>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-white/5 bg-[#0F131C]/90 p-2.5 sm:p-3.5">
-            <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-slate-400 sm:gap-1.5 sm:text-[11px] sm:tracking-wider">
+          <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-2.5 dark:border-white/5 dark:bg-[#0F131C]/90 sm:p-3.5">
+            <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 sm:gap-1.5 sm:text-[11px] sm:tracking-wider">
               <Zap
-                className={`h-3.5 w-3.5 shrink-0 ${isOverTarget ? 'text-[#FF5C6C]' : 'text-[#2EE6A6]'}`}
+                className={`h-3.5 w-3.5 shrink-0 ${
+                  isOverTarget
+                    ? 'text-[#E11D48] dark:text-[#FF5C6C]'
+                    : 'text-[#059669] dark:text-[#2EE6A6]'
+                }`}
               />
               <span className="truncate">{isOverTarget ? 'Over Target' : 'Remaining'}</span>
             </div>
             <div
               className={`tabular-nums mt-1.5 text-base font-bold sm:mt-2 sm:text-2xl ${
-                isOverTarget ? 'text-[#FF5C6C]' : 'text-[#2EE6A6]'
+                isOverTarget
+                  ? 'text-[#E11D48] dark:text-[#FF5C6C]'
+                  : 'text-[#059669] dark:text-[#2EE6A6]'
               }`}
             >
               {Math.abs(energy.remainingCalories).toLocaleString()}
@@ -388,33 +415,33 @@ export function HeroStatusCard({
 
       {/* Compact Weekly Calorie Budget Panel */}
       {weeklyBudget ? (
-        <div className="mt-5 min-w-0 rounded-2xl border border-white/5 bg-[#0F131C]/85 p-3.5 sm:p-4">
+        <div className="mt-5 min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-3.5 dark:border-white/5 dark:bg-[#0F131C]/85 sm:p-4">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-              <span className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 font-semibold text-white">
-                <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />
+              <span className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 font-semibold text-slate-900 dark:text-white">
+                <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#0284C7] dark:text-[#38BDF8]" />
                 <span>Weekly Budget</span>
-                <span className="tabular-nums text-slate-300 font-medium">
+                <span className="tabular-nums font-medium text-slate-500 dark:text-slate-300">
                   ({weeklyBudget.weekStartDate} → {weeklyBudget.weekEndDate})
                 </span>
               </span>
               {weeklyBudget.cyclingEnabled ? (
-                <span className="rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2 py-0.5 text-[10px] font-semibold text-[#38BDF8]">
+                <span className="rounded-full border border-[#0284C7]/25 bg-[#0284C7]/10 px-2 py-0.5 text-[10px] font-semibold text-[#0284C7] dark:border-[#38BDF8]/30 dark:bg-[#38BDF8]/10 dark:text-[#38BDF8]">
                   Carb Cycling
                 </span>
               ) : null}
             </div>
 
             <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-xs">
-              <span className="tabular-nums font-semibold text-slate-200">
+              <span className="tabular-nums font-semibold text-slate-700 dark:text-slate-200">
                 {weeklyBudget.weeklyConsumedCalories.toLocaleString()} /{' '}
                 {weeklyBudget.weeklyTargetCalories.toLocaleString()} kcal
               </span>
               <span
                 className={`tabular-nums max-w-full rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                   weeklyOver
-                    ? 'border-[#FF5C6C]/35 bg-[#FF5C6C]/12 text-[#FF5C6C]'
-                    : 'border-[#2EE6A6]/35 bg-[#2EE6A6]/12 text-[#2EE6A6]'
+                    ? 'border-[#E11D48]/30 bg-[#E11D48]/10 text-[#E11D48] dark:border-[#FF5C6C]/35 dark:bg-[#FF5C6C]/12 dark:text-[#FF5C6C]'
+                    : 'border-[#059669]/30 bg-[#059669]/10 text-[#059669] dark:border-[#2EE6A6]/35 dark:bg-[#2EE6A6]/12 dark:text-[#2EE6A6]'
                 }`}
               >
                 {weeklyOver
@@ -424,10 +451,12 @@ export function HeroStatusCard({
             </div>
           </div>
 
-          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/90 dark:bg-white/10">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                weeklyOver ? 'bg-[#FF5C6C]' : 'bg-gradient-to-r from-[#2EE6A6] to-[#38BDF8]'
+                weeklyOver
+                  ? 'bg-[#E11D48] dark:bg-[#FF5C6C]'
+                  : 'bg-gradient-to-r from-[#059669] to-[#0284C7] dark:from-[#2EE6A6] dark:to-[#38BDF8]'
               }`}
               style={{ width: `${Math.min(100, Math.max(0, weeklyProgressPct))}%` }}
             />
@@ -442,9 +471,9 @@ export function HeroStatusCard({
                   : 0;
               const cyclingBadge =
                 day.dayType === 'high' || day.cyclingOffset > 0
-                  ? { symbol: '+', className: 'text-[#2EE6A6]' }
+                  ? { symbol: '+', className: 'text-[#059669] dark:text-[#2EE6A6]' }
                   : day.dayType === 'low' || day.cyclingOffset < 0
-                    ? { symbol: '-', className: 'text-[#FFB020]' }
+                    ? { symbol: '-', className: 'text-[#D97706] dark:text-[#FFB020]' }
                     : null;
 
               return (
@@ -457,12 +486,18 @@ export function HeroStatusCard({
                   }`}
                   className={`min-w-[72px] shrink-0 snap-start rounded-xl border px-2 py-2 text-center transition sm:min-w-0 sm:shrink sm:px-2 ${
                     day.isToday
-                      ? 'border-[#2EE6A6]/60 bg-[#2EE6A6]/[0.09] ring-1 ring-[#2EE6A6]/60'
-                      : 'border-white/5 bg-[#0A0C10]/70'
+                      ? 'border-[#059669]/55 bg-[#059669]/[0.08] ring-1 ring-[#059669]/40 dark:border-[#2EE6A6]/60 dark:bg-[#2EE6A6]/[0.09] dark:ring-[#2EE6A6]/60'
+                      : 'border-slate-200/80 bg-white dark:border-white/5 dark:bg-[#0A0C10]/70'
                   } ${day.isFuture ? 'opacity-65' : ''}`}
                 >
-                  <div className="flex items-center justify-center gap-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300 sm:gap-1 sm:text-[11px]">
-                    <span className={day.isToday ? 'text-[#2EE6A6]' : 'text-slate-300'}>
+                  <div className="flex items-center justify-center gap-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300 sm:gap-1 sm:text-[11px]">
+                    <span
+                      className={
+                        day.isToday
+                          ? 'text-[#059669] dark:text-[#2EE6A6]'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }
+                    >
                       {day.dayLabel}
                     </span>
                     {cyclingBadge ? (
@@ -472,17 +507,21 @@ export function HeroStatusCard({
                     ) : null}
                   </div>
 
-                  <div className="tabular-nums mt-1 truncate text-[11px] font-bold text-white sm:text-xs">
+                  <div className="tabular-nums mt-1 truncate text-[11px] font-bold text-slate-900 dark:text-white sm:text-xs">
                     {day.consumedCalories > 0 ? day.consumedCalories.toLocaleString() : '—'}
                   </div>
                   <div className="tabular-nums truncate text-[9px] text-slate-500 sm:text-[10px]">
                     /{day.targetCalories.toLocaleString()}
                   </div>
 
-                  <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
+                  <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-slate-200/90 dark:bg-white/10">
                     <div
                       className={`h-full rounded-full ${
-                        isDayOver ? 'bg-[#FF5C6C]' : day.isToday ? 'bg-[#2EE6A6]' : 'bg-[#38BDF8]'
+                        isDayOver
+                          ? 'bg-[#E11D48] dark:bg-[#FF5C6C]'
+                          : day.isToday
+                            ? 'bg-[#059669] dark:bg-[#2EE6A6]'
+                            : 'bg-[#0284C7] dark:bg-[#38BDF8]'
                       }`}
                       style={{ width: `${dayFillPct}%` }}
                     />

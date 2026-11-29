@@ -1,7 +1,9 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  :root {
+  :root,
+  html.dark {
     --bg-canvas: #0A0C10;
     --bg-card: #141720;
     --bg-card-elevated: #1A1E2A;
@@ -10,19 +12,313 @@
     --status-overload: #FF5C6C;
     --accent-sky: #38BDF8;
     --accent-amber: #FBBF24;
+    --text-primary: #F8FAFC;
+    --ring-track: rgba(255, 255, 255, 0.07);
     color-scheme: dark;
+  }
+
+  html.light {
+    --bg-canvas: #F3F6FA;
+    --bg-card: #FFFFFF;
+    --bg-card-elevated: #F8FAFC;
+    --ring-track: rgba(15, 23, 42, 0.09);
+    --text-primary: #0F172A;
+    color-scheme: light;
   }
 
   html,
   body {
     background-color: var(--bg-canvas);
-    color: #F8FAFC;
+    color: var(--text-primary);
     font-family: 'Inter', 'Plus Jakarta Sans', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
     overflow-x: clip;
+  }
+}
+
+@layer utilities {
+  /* Native form inputs & placeholders in Light Mode */
+  html.light input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  html.light select,
+  html.light textarea,
+  html.light option {
+    background-color: #FFFFFF;
+    color: #0F172A;
+  }
+
+  html.light input::placeholder,
+  html.light textarea::placeholder,
+  :where(html.light) .placeholder\:text-slate-500::placeholder,
+  :where(html.light) .placeholder\:text-slate-600::placeholder {
+    color: #94A3B8;
+  }
+
+  /* Canvas, translucent nav, & nested input containers */
+  :where(html.light) .bg-\[\#0A0C10\] {
+    background-color: #F3F6FA;
+  }
+
+  :where(html.light) .bg-\[\#0A0C10\]\/40,
+  :where(html.light) .bg-\[\#0A0C10\]\/50,
+  :where(html.light) .bg-\[\#0A0C10\]\/60,
+  :where(html.light) .bg-\[\#0A0C10\]\/65,
+  :where(html.light) .bg-\[\#0A0C10\]\/70,
+  :where(html.light) .bg-\[\#0A0C10\]\/80,
+  :where(html.light) .bg-\[\#0A0C10\]\/85,
+  :where(html.light) .bg-\[\#0A0C10\]\/90 {
+    background-color: rgba(248, 250, 252, 0.95);
+  }
+
+  :where(html.light) .bg-\[\#0D1017\]\/92 {
+    background-color: rgba(255, 255, 255, 0.92);
+  }
+
+  /* Card surfaces */
+  :where(html.light) .bg-\[\#141720\],
+  :where(html.light) .bg-\[\#1A1E2A\],
+  :where(html.light) .bg-\[\#161B26\] {
+    background-color: #FFFFFF;
+  }
+
+  :where(html.light) .bg-\[\#141720\]\/80,
+  :where(html.light) .bg-\[\#141720\]\/85,
+  :where(html.light) .bg-\[\#141720\]\/90,
+  :where(html.light) .bg-\[\#141821\]\/80 {
+    background-color: rgba(255, 255, 255, 0.94);
+  }
+
+  :where(html.light) .bg-\[\#141720\]\/98 {
+    background-color: rgba(255, 255, 255, 0.98);
+  }
+
+  :where(html.light) .hover\:bg-\[\#1B202C\]:hover {
+    background-color: #F1F5F9;
+  }
+
+  /* Recessed wells */
+  :where(html.light) .bg-\[\#0F131C\],
+  :where(html.light) .bg-\[\#0F131C\]\/50,
+  :where(html.light) .bg-\[\#0F131C\]\/55,
+  :where(html.light) .bg-\[\#0F131C\]\/60,
+  :where(html.light) .bg-\[\#0F131C\]\/70,
+  :where(html.light) .bg-\[\#0F131C\]\/75,
+  :where(html.light) .bg-\[\#0F131C\]\/80,
+  :where(html.light) .bg-\[\#0F131C\]\/85,
+  :where(html.light) .bg-\[\#0F131C\]\/90,
+  :where(html.light) .bg-\[\#0F131C\]\/95,
+  :where(html.light) .bg-\[\#111622\] {
+    background-color: rgba(241, 245, 249, 0.9);
+  }
+
+  /* Card gradient stops */
+  :where(html.light) .from-\[\#141720\] {
+    --tw-gradient-from: #FFFFFF;
+  }
+
+  :where(html.light) .via-\[\#141720\] {
+    --tw-gradient-via: #FFFFFF;
+  }
+
+  :where(html.light) .via-\[\#0F131C\] {
+    --tw-gradient-via: #F8FAFC;
+  }
+
+  :where(html.light) .to-\[\#0B1218\] {
+    --tw-gradient-to: #F1F5F9;
+  }
+
+  :where(html.light) .from-white\/\[0\.02\] {
+    --tw-gradient-from: rgba(15, 23, 42, 0.015);
+  }
+
+  :where(html.light) .via-white\/15,
+  :where(html.light) .via-white\/25 {
+    --tw-gradient-via: rgba(15, 23, 42, 0.08);
+  }
+
+  /* Ghost white surfaces & subtle dark badges/backdrops */
+  :where(html.light) .bg-white\/\[0\.02\],
+  :where(html.light) .bg-white\/\[0\.03\],
+  :where(html.light) .bg-white\/\[0\.04\],
+  :where(html.light) .bg-white\/\[0\.05\],
+  :where(html.light) .bg-white\/\[0\.06\],
+  :where(html.light) .bg-white\/\[0\.07\],
+  :where(html.light) .bg-white\/\[0\.08\] {
+    background-color: rgba(15, 23, 42, 0.045);
+  }
+
+  :where(html.light) .bg-white\/10,
+  :where(html.light) .bg-white\/12 {
+    background-color: rgba(15, 23, 42, 0.06);
+  }
+
+  :where(html.light) .bg-white\/20 {
+    background-color: rgba(15, 23, 42, 0.12);
+  }
+
+  :where(html.light) .hover\:bg-white\/5:hover,
+  :where(html.light) .hover\:bg-white\/\[0\.04\]:hover,
+  :where(html.light) .hover\:bg-white\/\[0\.05\]:hover,
+  :where(html.light) .hover\:bg-white\/\[0\.06\]:hover,
+  :where(html.light) .hover\:bg-white\/\[0\.08\]:hover,
+  :where(html.light) .hover\:bg-white\/\[0\.09\]:hover,
+  :where(html.light) .hover\:bg-white\/10:hover {
+    background-color: rgba(15, 23, 42, 0.08);
+  }
+
+  :where(html.light) .hover\:bg-white\/15:hover,
+  :where(html.light) .hover\:bg-white\/20:hover {
+    background-color: rgba(15, 23, 42, 0.12);
+  }
+
+  :where(html.light) .bg-black\/30,
+  :where(html.light) .bg-black\/40 {
+    background-color: rgba(15, 23, 42, 0.06);
+  }
+
+  :where(html.light) .bg-black\/70,
+  :where(html.light) .bg-black\/75 {
+    background-color: rgba(15, 23, 42, 0.42);
+  }
+
+  :where(html.light) .bg-slate-600\/50 {
+    background-color: rgba(148, 163, 184, 0.65);
+  }
+
+  /* Borders & rings */
+  :where(html.light) .border-white\/5 {
+    border-color: rgba(15, 23, 42, 0.08);
+  }
+
+  :where(html.light) .border-white\/10 {
+    border-color: rgba(15, 23, 42, 0.11);
+  }
+
+  :where(html.light) .border-white\/15 {
+    border-color: rgba(15, 23, 42, 0.14);
+  }
+
+  :where(html.light) .border-white\/20 {
+    border-color: rgba(15, 23, 42, 0.18);
+  }
+
+  :where(html.light) .hover\:border-white\/10:hover,
+  :where(html.light) .hover\:border-white\/15:hover,
+  :where(html.light) .hover\:border-white\/20:hover {
+    border-color: rgba(15, 23, 42, 0.2);
+  }
+
+  :where(html.light) .group:hover .group-hover\:border-white\/35 {
+    border-color: rgba(15, 23, 42, 0.28);
+  }
+
+  :where(html.light) .focus\:border-white\/30:focus {
+    border-color: rgba(15, 23, 42, 0.3);
+  }
+
+  :where(html.light) .ring-\[\#0A0C10\] {
+    --tw-ring-color: #F3F6FA;
+  }
+
+  :where(html.light) .ring-white\/60 {
+    --tw-ring-color: rgba(15, 23, 42, 0.28);
+  }
+
+  /* Soften dark drop shadows to Apple Health Light elevation */
+  :where(html.light) .shadow-\[0_24px_48px_-24px_rgba\(0\,0\,0\,0\.9\)\],
+  :where(html.light) .shadow-\[0_20px_50px_rgba\(0\,0\,0\,0\.45\)\],
+  :where(html.light) .shadow-\[0_24px_64px_-16px_rgba\(0\,0\,0\,0\.9\)\],
+  :where(html.light) .shadow-\[0_24px_64px_-16px_rgba\(0\,0\,0\,0\.95\)\],
+  :where(html.light) .shadow-\[0_18px_40px_-10px_rgba\(0\,0\,0\,0\.85\)\] {
+    box-shadow: 0 16px 36px -22px rgba(15, 23, 42, 0.14);
+  }
+
+  :where(html.light) .shadow-\[0_-24px_64px_-12px_rgba\(0\,0\,0\,0\.95\)\],
+  :where(html.light) .shadow-\[0_-24px_64px_rgba\(0\,0\,0\,0\.85\)\] {
+    box-shadow: 0 -18px 48px -12px rgba(15, 23, 42, 0.16);
+  }
+
+  :where(html.light) .shadow-\[0_32px_80px_-16px_rgba\(0\,0\,0\,0\.95\)\] {
+    box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.22);
+  }
+
+  @media (min-width: 640px) {
+    :where(html.light) .sm\:shadow-\[0_32px_80px_-16px_rgba\(0\,0\,0\,0\.95\)\] {
+      box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.22);
+    }
+  }
+
+  /* Text hierarchy */
+  :where(html.light) .text-white:where(:not(.keep-white, .keep-white *)),
+  :where(html.light) .hover\:text-white:hover {
+    color: #0F172A;
+  }
+
+  :where(html.light) .text-slate-100,
+  :where(html.light) .text-slate-200 {
+    color: #1E293B;
+  }
+
+  :where(html.light) .hover\:text-slate-200:hover {
+    color: #0F172A;
+  }
+
+  :where(html.light) .text-slate-300 {
+    color: #334155;
+  }
+
+  :where(html.light) .hover\:text-slate-300:hover {
+    color: #1E293B;
+  }
+
+  :where(html.light) .text-slate-400 {
+    color: #475569;
+  }
+
+  :where(html.light) .text-slate-500 {
+    color: #64748B;
+  }
+
+  :where(html.light) .text-amber-100 {
+    color: #78350F;
+  }
+
+  /* Accent text contrast boost in Light Mode */
+  :where(html.light) .text-\[\#2EE6A6\],
+  :where(html.light) .text-\[\#2EE6A6\]\/90,
+  :where(html.light) .hover\:text-\[\#2EE6A6\]:hover {
+    color: #059669;
+  }
+
+  :where(html.light) .text-\[\#38BDF8\],
+  :where(html.light) .hover\:text-\[\#38BDF8\]:hover {
+    color: #0284C7;
+  }
+
+  :where(html.light) .text-\[\#FFB020\],
+  :where(html.light) .text-\[\#FBBF24\],
+  :where(html.light) .hover\:text-\[\#FFB020\]:hover {
+    color: #B45309;
+  }
+
+  :where(html.light) .text-\[\#FF8A95\],
+  :where(html.light) .text-\[\#FF5C6C\],
+  :where(html.light) .hover\:text-\[\#FF8A95\]:hover,
+  :where(html.light) .hover\:text-\[\#FF5C6C\]:hover {
+    color: #E11D48;
+  }
+
+  :where(html.light) .text-purple-300 {
+    color: #7C3AED;
+  }
+
+  /* SVG ring tracks for cards using static rgba(255,255,255,0.08) */
+  html.light svg circle[stroke="rgba(255,255,255,0.08)"],
+  html.light svg circle[stroke="rgba(255,255,255,0.07)"] {
+    stroke: var(--ring-track);
   }
 }
 
@@ -103,7 +399,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Sleek Apple-native dark scrollbar */
+/* Sleek Apple-native dark & light scrollbars */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
@@ -125,6 +421,18 @@
 
 *::-webkit-scrollbar-thumb:hover {
   background-color: rgba(255, 255, 255, 0.24);
+}
+
+html.light * {
+  scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
+}
+
+html.light *::-webkit-scrollbar-thumb {
+  background-color: rgba(15, 23, 42, 0.18);
+}
+
+html.light *::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(15, 23, 42, 0.3);
 }
 
 .no-scrollbar {

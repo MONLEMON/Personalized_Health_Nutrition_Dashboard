@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { AppleShortcutsCard } from './AppleShortcutsCard';
 import { BentoCard } from './BentoCard';
+import { ThemeModeSelector } from './ThemeToggle';
 
 export interface ProfileSummaryCardProps {
   profile: UserProfileDTO;
@@ -192,6 +193,15 @@ export function ProfileSummaryCard({
             <span className="tabular-nums font-semibold text-white">
               {energy.dynamicTdee.toLocaleString()} / {energy.targetCalories.toLocaleString()} kcal
             </span>
+          </div>
+
+          {/* Appearance Theme Selector */}
+          <div className="min-w-0 space-y-2 rounded-2xl border border-white/5 bg-[#0F131C]/75 p-3">
+            <div className="flex min-w-0 items-center justify-between gap-2 text-xs">
+              <span className="font-medium text-slate-300">Appearance</span>
+              <span className="text-[11px] text-slate-400">Light · Dark · System</span>
+            </div>
+            <ThemeModeSelector />
           </div>
 
           {/* Touch-friendly Action Buttons */}

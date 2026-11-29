@@ -25,6 +25,7 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { ThemeModeSelector } from './ThemeToggle';
 
 export interface ProfileSettingsModalProps {
   isOpen: boolean;
@@ -572,6 +573,17 @@ export function ProfileSettingsModal({
           >
             <X className="h-4 w-4" />
           </button>
+        </div>
+
+        {/* Appearance (applies immediately) */}
+        <div className="mt-4 flex min-w-0 flex-col gap-2 rounded-2xl border border-white/5 bg-[#0F131C]/75 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4">
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-white">Appearance</div>
+            <div className="text-[11px] text-slate-400">
+              Applies Light, Dark, or System immediately
+            </div>
+          </div>
+          <ThemeModeSelector className="w-full sm:w-64 sm:shrink-0" />
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 min-w-0 space-y-5">

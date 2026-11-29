@@ -26,6 +26,7 @@ import { MacroRingsCard } from './components/MacroRingsCard';
 import { MobileBottomNav, type MobileTab } from './components/MobileBottomNav';
 import { QuickLogFab } from './components/QuickLogFab';
 import type { QuickLogTab } from './components/QuickLogModal';
+import { ThemeToggle } from './components/ThemeToggle';
 import { TodayLogsCard } from './components/TodayLogsCard';
 import { useAuth } from './contexts/AuthContext';
 import { useDashboard } from './hooks/useDashboard';
@@ -516,6 +517,9 @@ export function App() {
 
             {/* Apple Health Sync Pill (Mobile + Desktop) */}
             <AppleHealthSyncPill syncStatus={syncStatus} onClick={handleSyncPillClick} className="max-w-full" />
+
+            {/* Light / Dark Mode Quick Toggle */}
+            <ThemeToggle />
 
             {/* Desktop Settings Button */}
             <button

@@ -11,10 +11,12 @@ import {
   Terminal,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
+import { ThemeToggle } from './ThemeToggle';
 
 type AuthMode = 'signin' | 'signup';
 
-function VitalPulseOrbLogo() {
+function VitalPulseOrbLogo({ isLight }: { isLight: boolean }) {
   return (
     <div className="relative flex h-16 w-16 items-center justify-center">
       <div
@@ -39,8 +41,8 @@ function VitalPulseOrbLogo() {
           cy="40"
           r="35"
           fill="none"
-          stroke="#2EE6A6"
-          strokeOpacity="0.22"
+          stroke={isLight ? '#059669' : '#2EE6A6'}
+          strokeOpacity={isLight ? '0.28' : '0.22'}
           strokeWidth="1.25"
         />
         <g className="animate-pulse-orb" style={{ transformOrigin: '40px 40px' }}>
@@ -49,7 +51,7 @@ function VitalPulseOrbLogo() {
             cy="40"
             r="26"
             fill="url(#auth-orb-grad)"
-            stroke="rgba(255,255,255,0.3)"
+            stroke={isLight ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.3)'}
             strokeWidth="1"
           />
           <ellipse
@@ -104,6 +106,8 @@ export function AuthPage() {
     signInWithGoogle,
     clearAuthError,
   } = useAuth();
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === 'light';
 
   const [mode, setMode] = useState<AuthMode>('signin');
   const [email, setEmail] = useState('');
@@ -171,47 +175,54 @@ export function AuthPage() {
   const visibleError = localError ?? authError;
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-x-clip bg-[#0A0C10] px-4 py-8 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] text-white">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-x-clip bg-[#F3F6FA] px-4 py-8 pt-[calc(4rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] text-slate-900 dark:bg-[#0A0C10] dark:text-white sm:pt-[calc(2rem+env(safe-area-inset-top))]">
       {/* Ambient Mint & Sky glows */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-96 bg-[radial-gradient(ellipse_at_top,rgba(46,230,166,0.14),transparent_65%)]"
+        className="pointer-events-none fixed inset-x-0 top-0 h-96 bg-[radial-gradient(ellipse_at_top,rgba(5,150,105,0.10),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(46,230,166,0.14),transparent_65%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 left-1/2 h-80 w-[34rem] -translate-x-1/2 rounded-full bg-[#38BDF8]/8 blur-3xl"
+        className="pointer-events-none fixed bottom-0 left-1/2 h-80 w-[34rem] -translate-x-1/2 rounded-full bg-[#0284C7]/10 blur-3xl dark:bg-[#38BDF8]/8"
       />
+
+      {/* Top-right theme switcher */}
+      <div className="absolute top-[calc(1rem+env(safe-area-inset-top))] right-4 z-20 flex min-w-0 items-center sm:right-6">
+        <ThemeToggle showLabel />
+      </div>
 
       <div className="relative z-10 w-full min-w-0 max-w-md">
         {/* Brand Header */}
         <div className="mb-6 flex flex-col items-center text-center">
-          <VitalPulseOrbLogo />
+          <VitalPulseOrbLogo isLight={isLight} />
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-white">VitalPulse</h1>
-            <span className="rounded-full border border-[#2EE6A6]/30 bg-[#2EE6A6]/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#2EE6A6]">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              VitalPulse
+            </h1>
+            <span className="rounded-full border border-[#059669]/25 bg-[#059669]/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#059669] dark:border-[#2EE6A6]/30 dark:bg-[#2EE6A6]/10 dark:text-[#2EE6A6]">
               Biometric OS
             </span>
           </div>
-          <p className="mt-1.5 text-sm text-slate-400">
+          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
             Personalized Dynamic TDEE, Macros &amp; Apple Health Sync
           </p>
         </div>
 
         {/* Main Card */}
-        <section className="relative min-w-0 overflow-hidden rounded-3xl border border-white/5 bg-[#141720] p-5 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.95)] sm:p-7">
+        <section className="relative min-w-0 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.16)] dark:border-white/5 dark:bg-[#141720] dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.95)] sm:p-7">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-slate-900/10 to-transparent dark:via-white/15"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#2EE6A6]/8 via-transparent to-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#059669]/[0.05] via-transparent to-transparent dark:from-[#2EE6A6]/8"
           />
 
           <div className="relative z-10 min-w-0 space-y-5">
             {/* Mode Segmented Toggle */}
             <div
-              className="grid grid-cols-2 gap-1.5 rounded-2xl border border-white/5 bg-[#0A0C10] p-1"
+              className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200/90 bg-slate-100/90 p-1 dark:border-white/5 dark:bg-[#0A0C10]"
               role="tablist"
               aria-label="Authentication mode"
             >
@@ -222,8 +233,8 @@ export function AuthPage() {
                 onClick={() => switchMode('signin')}
                 className={`min-h-[44px] min-w-0 cursor-pointer rounded-xl px-2 text-sm font-semibold transition ${
                   mode === 'signin'
-                    ? 'bg-[#1A1E2A] text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-[#1A1E2A] dark:text-white'
+                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 Sign In
@@ -235,8 +246,8 @@ export function AuthPage() {
                 onClick={() => switchMode('signup')}
                 className={`min-h-[44px] min-w-0 cursor-pointer rounded-xl px-2 text-sm font-semibold transition ${
                   mode === 'signup'
-                    ? 'bg-[#1A1E2A] text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-[#1A1E2A] dark:text-white'
+                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 Create Account
@@ -245,21 +256,21 @@ export function AuthPage() {
 
             {/* Unconfigured .env Setup Guide */}
             {!isConfigured ? (
-              <div className="min-w-0 rounded-2xl border border-[#FFB020]/30 bg-[#FFB020]/10 p-4 text-xs text-amber-100">
+              <div className="min-w-0 rounded-2xl border border-[#D97706]/30 bg-amber-50/90 p-4 text-xs text-amber-950 dark:border-[#FFB020]/30 dark:bg-[#FFB020]/10 dark:text-amber-100">
                 <div className="flex min-w-0 items-start gap-2.5">
-                  <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB020]" />
+                  <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706] dark:text-[#FFB020]" />
                   <div className="min-w-0 flex-1 space-y-2">
-                    <p className="font-semibold text-[#FFB020]">
+                    <p className="font-semibold text-[#B45309] dark:text-[#FFB020]">
                       Supabase Auth Not Configured Yet
                     </p>
-                    <p className="leading-relaxed text-slate-300">
+                    <p className="leading-relaxed text-slate-700 dark:text-slate-300">
                       Add your Supabase project credentials to the root{' '}
-                      <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[#2EE6A6]">
+                      <code className="rounded bg-slate-200/80 px-1.5 py-0.5 font-mono text-[#059669] dark:bg-black/40 dark:text-[#2EE6A6]">
                         .env
                       </code>{' '}
                       file and restart Vite:
                     </p>
-                    <pre className="max-w-full overflow-x-auto rounded-xl border border-white/10 bg-[#0A0C10] p-2.5 font-mono text-[11px] leading-relaxed text-slate-200">
+                    <pre className="max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-100 p-2.5 font-mono text-[11px] leading-relaxed text-slate-800 dark:border-white/10 dark:bg-[#0A0C10] dark:text-slate-200">
                       {`VITE_SUPABASE_URL=https://your-project.supabase.co\nVITE_SUPABASE_ANON_KEY=your-supabase-anon-key`}
                     </pre>
                   </div>
@@ -271,9 +282,9 @@ export function AuthPage() {
             {infoNotice ? (
               <div
                 role="status"
-                className="flex items-start gap-2.5 rounded-2xl border border-[#2EE6A6]/30 bg-[#2EE6A6]/12 px-3.5 py-3 text-xs text-[#2EE6A6]"
+                className="flex items-start gap-2.5 rounded-2xl border border-[#059669]/30 bg-[#059669]/10 px-3.5 py-3 text-xs text-[#059669] dark:border-[#2EE6A6]/30 dark:bg-[#2EE6A6]/12 dark:text-[#2EE6A6]"
               >
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2EE6A6]" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#059669] dark:text-[#2EE6A6]" />
                 <span className="min-w-0 flex-1 break-words leading-relaxed font-medium">
                   {infoNotice}
                 </span>
@@ -284,9 +295,9 @@ export function AuthPage() {
             {visibleError ? (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-2xl border border-[#FF5C6C]/30 bg-[#FF5C6C]/12 px-3.5 py-3 text-xs text-[#FF8A95]"
+                className="flex items-start gap-2.5 rounded-2xl border border-[#E11D48]/30 bg-[#E11D48]/10 px-3.5 py-3 text-xs text-[#BE123C] dark:border-[#FF5C6C]/30 dark:bg-[#FF5C6C]/12 dark:text-[#FF8A95]"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5C6C]" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48] dark:text-[#FF5C6C]" />
                 <span className="min-w-0 flex-1 break-words leading-relaxed font-medium">
                   {visibleError}
                 </span>
@@ -298,10 +309,10 @@ export function AuthPage() {
               type="button"
               onClick={() => void handleGoogleClick()}
               disabled={!isConfigured || googleLoading || submitting}
-              className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/[0.09] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-100 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.09]"
             >
               {googleLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#2EE6A6]" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#059669] dark:text-[#2EE6A6]" />
               ) : (
                 <GoogleIcon />
               )}
@@ -309,19 +320,19 @@ export function AuthPage() {
             </button>
 
             <div className="relative flex items-center py-0.5">
-              <div className="flex-grow border-t border-white/10" />
-              <span className="mx-3 shrink-0 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <div className="flex-grow border-t border-slate-200 dark:border-white/10" />
+              <span className="mx-3 shrink-0 text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 or email
               </span>
-              <div className="flex-grow border-t border-white/10" />
+              <div className="flex-grow border-t border-slate-200 dark:border-white/10" />
             </div>
 
             {/* Email / Password Form */}
             <form onSubmit={(e) => void handleSubmit(e)} className="min-w-0 space-y-4">
               <label className="block min-w-0">
-                <span className="text-xs font-medium text-slate-300">Email</span>
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Email</span>
                 <div className="relative mt-1.5">
-                  <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                  <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                   <input
                     type="email"
                     autoComplete="email"
@@ -330,15 +341,17 @@ export function AuthPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
                     disabled={!isConfigured || submitting}
-                    className="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#0A0C10] py-2 pr-3 pl-10 text-base text-white outline-none transition placeholder:text-slate-600 focus:border-[#2EE6A6] disabled:opacity-50 sm:text-sm"
+                    className="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white py-2 pr-3 pl-10 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#059669] disabled:opacity-50 dark:border-white/10 dark:bg-[#0A0C10] dark:text-white dark:placeholder:text-slate-600 dark:focus:border-[#2EE6A6] sm:text-sm"
                   />
                 </div>
               </label>
 
               <label className="block min-w-0">
-                <span className="text-xs font-medium text-slate-300">Password</span>
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Password
+                </span>
                 <div className="relative mt-1.5">
-                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
@@ -348,13 +361,13 @@ export function AuthPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={mode === 'signup' ? 'At least 6 characters' : '••••••••'}
                     disabled={!isConfigured || submitting}
-                    className="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#0A0C10] py-2 pr-11 pl-10 text-base text-white outline-none transition placeholder:text-slate-600 focus:border-[#2EE6A6] disabled:opacity-50 sm:text-sm"
+                    className="min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white py-2 pr-11 pl-10 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#059669] disabled:opacity-50 dark:border-white/10 dark:bg-[#0A0C10] dark:text-white dark:placeholder:text-slate-600 dark:focus:border-[#2EE6A6] sm:text-sm"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center text-slate-400 transition hover:text-white"
+                    className="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -364,7 +377,7 @@ export function AuthPage() {
               <button
                 type="submit"
                 disabled={!isConfigured || submitting || googleLoading}
-                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#2EE6A6] px-4 py-2.5 text-sm font-bold text-[#081016] shadow-[0_0_24px_rgba(46,230,166,0.22)] transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#2EE6A6] px-4 py-2.5 text-sm font-bold text-[#081016] shadow-[0_10px_24px_-6px_rgba(5,150,105,0.35)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:shadow-[0_0_24px_rgba(46,230,166,0.22)] dark:hover:brightness-110"
               >
                 {submitting ? (
                   <>
@@ -378,7 +391,7 @@ export function AuthPage() {
             </form>
 
             <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1 text-center text-[11px] text-slate-500">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#2EE6A6]" />
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#059669] dark:text-[#2EE6A6]" />
               <span>Private multi-user biometric vault · JWT protected</span>
             </div>
           </div>

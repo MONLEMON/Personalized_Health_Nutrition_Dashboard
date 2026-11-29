@@ -4,6 +4,7 @@ import './index.css';
 import { App } from './App';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -12,10 +13,12 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <AuthProvider>
-      <ProtectedRoute>
-        <App />
-      </ProtectedRoute>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <ProtectedRoute>
+          <App />
+        </ProtectedRoute>
+      </AuthProvider>
+    </ThemeProvider>
   </StrictMode>,
 );

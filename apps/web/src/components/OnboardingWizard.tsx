@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { submitOnboarding } from '../lib/api';
+import { ThemeToggle } from './ThemeToggle';
 
 const TDEE_MODE_OPTIONS: Array<{
   value: TdeeMode;
@@ -91,7 +92,8 @@ const GOAL_OPTIONS: Array<{
     adjustment: -350,
     badge: '-350 kcal',
     description: 'Sustainable fat loss while preserving lean mass',
-    accentClass: 'border-[#2EE6A6]/40 bg-[#2EE6A6]/12 text-[#2EE6A6]',
+    accentClass:
+      'border-[#059669]/45 bg-[#059669]/10 text-[#059669] dark:border-[#2EE6A6]/40 dark:bg-[#2EE6A6]/12 dark:text-[#2EE6A6]',
   },
   {
     value: 'MAINTAIN',
@@ -99,7 +101,8 @@ const GOAL_OPTIONS: Array<{
     adjustment: 0,
     badge: '0 kcal',
     description: 'Body recomposition & athletic performance balance',
-    accentClass: 'border-[#FFB020]/40 bg-[#FFB020]/12 text-[#FFB020]',
+    accentClass:
+      'border-[#D97706]/45 bg-[#D97706]/10 text-[#B45309] dark:border-[#FFB020]/40 dark:bg-[#FFB020]/12 dark:text-[#FFB020]',
   },
   {
     value: 'BULK',
@@ -107,7 +110,8 @@ const GOAL_OPTIONS: Array<{
     adjustment: 300,
     badge: '+300 kcal',
     description: 'Controlled lean hypertrophy surplus',
-    accentClass: 'border-[#38BDF8]/40 bg-[#38BDF8]/12 text-[#38BDF8]',
+    accentClass:
+      'border-[#0284C7]/45 bg-[#0284C7]/10 text-[#0284C7] dark:border-[#38BDF8]/40 dark:bg-[#38BDF8]/12 dark:text-[#38BDF8]',
   },
 ];
 
@@ -304,56 +308,61 @@ export function OnboardingWizard() {
   const progressPct = step === 1 ? '33%' : step === 2 ? '67%' : '100%';
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#0A0C10] px-4 py-6 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] text-white sm:px-6 sm:py-10">
+    <div className="relative min-h-screen overflow-x-clip bg-[#F3F6FA] px-4 py-6 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] text-slate-900 dark:bg-[#0A0C10] dark:text-white sm:px-6 sm:py-10">
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(46,230,166,0.12),transparent_65%)]"
+        className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(5,150,105,0.09),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(46,230,166,0.12),transparent_65%)]"
       />
 
       <div className="relative z-10 mx-auto w-full min-w-0 max-w-xl">
-        {/* Top Bar with Account Switch / Sign Out */}
-        <header className="mb-6 flex items-center justify-between gap-3">
+        {/* Top Bar with Theme Toggle & Sign Out */}
+        <header className="mb-6 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#2EE6A6]/30 bg-gradient-to-br from-[#2EE6A6]/20 to-[#38BDF8]/15">
-              <Activity className="h-5 w-5 text-[#2EE6A6]" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#059669]/25 bg-gradient-to-br from-[#059669]/15 to-[#0284C7]/10 dark:border-[#2EE6A6]/30 dark:from-[#2EE6A6]/20 dark:to-[#38BDF8]/15">
+              <Activity className="h-5 w-5 text-[#059669] dark:text-[#2EE6A6]" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-base font-bold tracking-tight text-white">VitalPulse</span>
-                <span className="shrink-0 rounded-full border border-[#2EE6A6]/25 bg-[#2EE6A6]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#2EE6A6]">
+                <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+                  VitalPulse
+                </span>
+                <span className="shrink-0 rounded-full border border-[#059669]/25 bg-[#059669]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#059669] dark:border-[#2EE6A6]/25 dark:bg-[#2EE6A6]/10 dark:text-[#2EE6A6]">
                   Setup
                 </span>
               </div>
               {user?.email ? (
-                <p className="truncate text-xs text-slate-400">{user.email}</p>
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
               ) : null}
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl border border-white/10 bg-[#141720] px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Sign Out</span>
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-100 hover:text-slate-950 dark:border-white/10 dark:bg-[#141720] dark:text-slate-300 dark:shadow-none dark:hover:bg-white/10 dark:hover:text-white"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sign Out</span>
+            </button>
+          </div>
         </header>
 
         {/* Main Card */}
-        <section className="relative min-w-0 overflow-hidden rounded-3xl border border-white/5 bg-[#141720] p-5 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.95)] sm:p-7">
+        <section className="relative min-w-0 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.16)] dark:border-white/5 dark:bg-[#141720] dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.95)] sm:p-7">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-slate-900/10 to-transparent dark:via-white/15"
           />
 
           {/* Step Indicator */}
           <div className="mb-6 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold uppercase tracking-wider text-[#2EE6A6]">
+              <span className="font-semibold uppercase tracking-wider text-[#059669] dark:text-[#2EE6A6]">
                 Step {step} of 3
               </span>
-              <span className="text-slate-400">
+              <span className="text-slate-500 dark:text-slate-400">
                 {step === 1
                   ? 'Identity & Basics'
                   : step === 2
@@ -361,9 +370,9 @@ export function OnboardingWizard() {
                     : 'Goal & Calorie Target'}
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/90 dark:bg-white/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#2EE6A6] to-[#38BDF8] transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-[#059669] to-[#0284C7] transition-all duration-300 dark:from-[#2EE6A6] dark:to-[#38BDF8]"
                 style={{ width: progressPct }}
               />
             </div>
@@ -373,19 +382,23 @@ export function OnboardingWizard() {
             {step === 1 ? (
               <div className="min-w-0 space-y-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#2EE6A6]/15 text-[#2EE6A6]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#059669]/12 text-[#059669] dark:bg-[#2EE6A6]/15 dark:text-[#2EE6A6]">
                     <User className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="text-lg font-semibold text-white">Identity &amp; Basics</h2>
-                    <p className="text-xs text-slate-400">
+                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                      Identity &amp; Basics
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Calibrates your baseline metabolic equation
                     </p>
                   </div>
                 </div>
 
                 <label className="block min-w-0">
-                  <span className="text-xs font-medium text-slate-300">Display Name *</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Display Name *
+                  </span>
                   <input
                     type="text"
                     required
@@ -393,12 +406,14 @@ export function OnboardingWizard() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex"
-                    className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#0A0C10] px-3.5 py-2 text-base text-white outline-none transition placeholder:text-slate-600 focus:border-[#2EE6A6] sm:text-sm"
+                    className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#059669] dark:border-white/10 dark:bg-[#0A0C10] dark:text-white dark:placeholder:text-slate-600 dark:focus:border-[#2EE6A6] sm:text-sm"
                   />
                 </label>
 
                 <div>
-                  <span className="text-xs font-medium text-slate-300">Gender *</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Gender *
+                  </span>
                   <div className="mt-1.5 grid grid-cols-3 gap-2">
                     {(['male', 'female', 'other'] as const).map((option) => (
                       <button
@@ -407,8 +422,8 @@ export function OnboardingWizard() {
                         onClick={() => setGender(option)}
                         className={`min-h-[44px] min-w-0 cursor-pointer rounded-xl border px-2 py-2 text-sm font-semibold capitalize transition sm:px-3 ${
                           gender === option
-                            ? 'border-[#2EE6A6]/60 bg-[#2EE6A6]/15 text-[#2EE6A6]'
-                            : 'border-white/10 bg-[#0A0C10] text-slate-300 hover:bg-white/[0.04]'
+                            ? 'border-[#059669]/55 bg-[#059669]/10 text-[#059669] dark:border-[#2EE6A6]/60 dark:bg-[#2EE6A6]/15 dark:text-[#2EE6A6]'
+                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-[#0A0C10] dark:text-slate-300 dark:hover:bg-white/[0.04]'
                         }`}
                       >
                         {option}
@@ -419,18 +434,22 @@ export function OnboardingWizard() {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="block min-w-0">
-                    <span className="text-xs font-medium text-slate-300">Birth Date *</span>
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      Birth Date *
+                    </span>
                     <input
                       type="date"
                       required
                       value={birthDate}
                       onChange={(e) => setBirthDate(e.target.value)}
-                      className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/10 bg-[#0A0C10] px-3.5 py-2 text-base text-white outline-none transition focus:border-[#2EE6A6] sm:text-sm"
+                      className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-base text-slate-900 outline-none transition focus:border-[#059669] dark:border-white/10 dark:bg-[#0A0C10] dark:text-white dark:focus:border-[#2EE6A6] sm:text-sm"
                     />
                   </label>
 
                   <label className="block min-w-0">
-                    <span className="text-xs font-medium text-slate-300">Height (cm) *</span>
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      Height (cm) *
+                    </span>
                     <input
                       type="number"
                       inputMode="decimal"
@@ -441,7 +460,7 @@ export function OnboardingWizard() {
                       value={heightCm}
                       onChange={(e) => setHeightCm(e.target.value)}
                       placeholder="176"
-                      className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#0A0C10] px-3.5 py-2 text-base tabular-nums text-white outline-none transition placeholder:text-slate-600 focus:border-[#2EE6A6] sm:text-sm"
+                      className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-base tabular-nums text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#059669] dark:border-white/10 dark:bg-[#0A0C10] dark:text-white dark:placeholder:text-slate-600 dark:focus:border-[#2EE6A6] sm:text-sm"
                     />
                   </label>
                 </div>
@@ -451,14 +470,14 @@ export function OnboardingWizard() {
             {step === 2 ? (
               <div className="min-w-0 space-y-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#38BDF8]/15 text-[#38BDF8]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#0284C7]/12 text-[#0284C7] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
                     <Scale className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="text-lg font-semibold text-white">
+                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                       Body Composition &amp; Activity
                     </h2>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Establishes your starting metrics and baseline NEAT
                     </p>
                   </div>
@@ -466,7 +485,9 @@ export function OnboardingWizard() {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <label className="block min-w-0">
-                    <span className="text-xs font-medium text-slate-300">Weight (kg) *</span>
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      Weight (kg) *
+                    </span>
                     <input
                       type="number"
                       inputMode="decimal"
@@ -477,12 +498,14 @@ export function OnboardingWizard() {
                       value={weightKg}
                       onChange={(e) => setWeightKg(e.target.value)}
                       placeholder="74.5"
-                      className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#0A0C10] px-3.5 py-2 text-base tabular-nums text-white outline-none transition placeholder:text-slate-600 focus:border-[#38BDF8] sm:text-sm"
+                      className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-base tabular-nums text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#0284C7] dark:border-white/10 dark:bg-[#0A0C10] dark:text-white dark:placeholder:text-slate-600 dark:focus:border-[#38BDF8] sm:text-sm"
                     />
                   </label>
 
                   <label className="block min-w-0">
-                    <span className="text-xs font-medium text-slate-300">Body Fat (%)</span>
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      Body Fat (%)
+                    </span>
                     <input
                       type="number"
                       inputMode="decimal"
@@ -492,12 +515,14 @@ export function OnboardingWizard() {
                       value={bodyFatPct}
                       onChange={(e) => setBodyFatPct(e.target.value)}
                       placeholder="Optional"
-                      className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#0A0C10] px-3.5 py-2 text-base tabular-nums text-white outline-none transition placeholder:text-slate-600 focus:border-[#FFB020] sm:text-sm"
+                      className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-base tabular-nums text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#D97706] dark:border-white/10 dark:bg-[#0A0C10] dark:text-white dark:placeholder:text-slate-600 dark:focus:border-[#FFB020] sm:text-sm"
                     />
                   </label>
 
                   <label className="block min-w-0">
-                    <span className="text-xs font-medium text-slate-300">Muscle Mass (kg)</span>
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      Muscle Mass (kg)
+                    </span>
                     <input
                       type="number"
                       inputMode="decimal"
@@ -507,24 +532,27 @@ export function OnboardingWizard() {
                       value={skeletalMuscleKg}
                       onChange={(e) => setSkeletalMuscleKg(e.target.value)}
                       placeholder="Optional"
-                      className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#0A0C10] px-3.5 py-2 text-base tabular-nums text-white outline-none transition placeholder:text-slate-600 focus:border-[#2EE6A6] sm:text-sm"
+                      className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-base tabular-nums text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#059669] dark:border-white/10 dark:bg-[#0A0C10] dark:text-white dark:placeholder:text-slate-600 dark:focus:border-[#2EE6A6] sm:text-sm"
                     />
                   </label>
                 </div>
 
-                <div className="flex items-start gap-2 rounded-2xl border border-[#38BDF8]/20 bg-[#38BDF8]/8 px-3.5 py-2.5 text-xs text-slate-300">
-                  <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />
+                <div className="flex items-start gap-2 rounded-2xl border border-[#0284C7]/25 bg-[#0284C7]/[0.07] px-3.5 py-2.5 text-xs text-slate-700 dark:border-[#38BDF8]/20 dark:bg-[#38BDF8]/8 dark:text-slate-300">
+                  <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0284C7] dark:text-[#38BDF8]" />
                   <span className="min-w-0 flex-1 break-words">
                     Adding Body Fat % automatically upgrades your BMR calculation from{' '}
-                    <strong className="text-white">Mifflin-St Jeor</strong> to{' '}
-                    <strong className="text-[#2EE6A6]">Katch-McArdle (LBM)</strong>.
+                    <strong className="text-slate-900 dark:text-white">Mifflin-St Jeor</strong> to{' '}
+                    <strong className="text-[#059669] dark:text-[#2EE6A6]">
+                      Katch-McArdle (LBM)
+                    </strong>
+                    .
                   </span>
                 </div>
 
                 <div className="space-y-3">
                   <div>
-                    <span className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-                      <Gauge className="h-3.5 w-3.5 text-[#38BDF8]" />
+                    <span className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+                      <Gauge className="h-3.5 w-3.5 text-[#0284C7] dark:text-[#38BDF8]" />
                       TDEE Calculation Mode
                     </span>
                     <div className="mt-2 grid grid-cols-1 gap-2">
@@ -540,23 +568,25 @@ export function OnboardingWizard() {
                             }}
                             className={`flex min-h-[44px] min-w-0 cursor-pointer flex-col items-start justify-center rounded-2xl border px-3.5 py-2.5 text-left transition ${
                               active
-                                ? 'border-[#38BDF8]/60 bg-[#38BDF8]/12'
-                                : 'border-white/10 bg-[#0A0C10] hover:bg-white/[0.04]'
+                                ? 'border-[#0284C7]/55 bg-[#0284C7]/10 dark:border-[#38BDF8]/60 dark:bg-[#38BDF8]/12'
+                                : 'border-slate-200 bg-slate-50 hover:bg-slate-100/80 dark:border-white/10 dark:bg-[#0A0C10] dark:hover:bg-white/[0.04]'
                             }`}
                           >
                             <div className="flex w-full min-w-0 items-center justify-between gap-2">
                               <span
                                 className={`min-w-0 text-xs font-semibold ${
-                                  active ? 'text-[#38BDF8]' : 'text-white'
+                                  active
+                                    ? 'text-[#0284C7] dark:text-[#38BDF8]'
+                                    : 'text-slate-900 dark:text-white'
                                 }`}
                               >
                                 {modeOpt.title}
                               </span>
-                              <span className="shrink-0 rounded-full border border-white/10 bg-black/30 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+                              <span className="shrink-0 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-white/10 dark:bg-black/30 dark:text-slate-300">
                                 {modeOpt.badge}
                               </span>
                             </div>
-                            <span className="mt-0.5 text-[11px] leading-snug text-slate-400">
+                            <span className="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
                               {modeOpt.description}
                             </span>
                           </button>
@@ -566,7 +596,7 @@ export function OnboardingWizard() {
                   </div>
 
                   <div>
-                    <span className="text-xs font-medium text-slate-300">
+                    <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                       Baseline Activity Multiplier
                     </span>
                     <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -579,23 +609,27 @@ export function OnboardingWizard() {
                             onClick={() => setActivityMultiplier(opt.value)}
                             className={`flex min-h-[44px] min-w-0 cursor-pointer flex-col items-start justify-center rounded-2xl border px-3.5 py-2.5 text-left transition ${
                               active
-                                ? 'border-[#2EE6A6]/60 bg-[#2EE6A6]/12'
-                                : 'border-white/10 bg-[#0A0C10] hover:bg-white/[0.04]'
+                                ? 'border-[#059669]/55 bg-[#059669]/10 dark:border-[#2EE6A6]/60 dark:bg-[#2EE6A6]/12'
+                                : 'border-slate-200 bg-slate-50 hover:bg-slate-100/80 dark:border-white/10 dark:bg-[#0A0C10] dark:hover:bg-white/[0.04]'
                             }`}
                           >
                             <div className="flex w-full min-w-0 items-center justify-between gap-2">
                               <span
                                 className={`min-w-0 break-words text-xs font-semibold ${
-                                  active ? 'text-[#2EE6A6]' : 'text-white'
+                                  active
+                                    ? 'text-[#059669] dark:text-[#2EE6A6]'
+                                    : 'text-slate-900 dark:text-white'
                                 }`}
                               >
                                 {opt.title}
                               </span>
                               {active ? (
-                                <Check className="h-3.5 w-3.5 shrink-0 text-[#2EE6A6]" />
+                                <Check className="h-3.5 w-3.5 shrink-0 text-[#059669] dark:text-[#2EE6A6]" />
                               ) : null}
                             </div>
-                            <span className="mt-0.5 text-[11px] text-slate-400">{opt.subtitle}</span>
+                            <span className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                              {opt.subtitle}
+                            </span>
                           </button>
                         );
                       })}
@@ -608,12 +642,14 @@ export function OnboardingWizard() {
             {step === 3 ? (
               <div className="min-w-0 space-y-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#FFB020]/15 text-[#FFB020]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#D97706]/12 text-[#D97706] dark:bg-[#FFB020]/15 dark:text-[#FFB020]">
                     <Target className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="text-lg font-semibold text-white">Goal &amp; Calorie Target</h2>
-                    <p className="text-xs text-slate-400">
+                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                      Goal &amp; Calorie Target
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       Choose your recomposition phase and fine-tune daily offset
                     </p>
                   </div>
@@ -630,16 +666,22 @@ export function OnboardingWizard() {
                         className={`flex min-h-[44px] min-w-0 cursor-pointer flex-col items-start justify-between rounded-2xl border p-3.5 text-left transition ${
                           active
                             ? opt.accentClass
-                            : 'border-white/10 bg-[#0A0C10] text-slate-300 hover:bg-white/[0.04]'
+                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100/80 dark:border-white/10 dark:bg-[#0A0C10] dark:text-slate-300 dark:hover:bg-white/[0.04]'
                         }`}
                       >
                         <div className="flex w-full items-center justify-between gap-2">
                           <span className="text-sm font-bold">{opt.title}</span>
-                          <span className="tabular-nums shrink-0 rounded-full bg-black/30 px-2 py-0.5 text-[11px] font-semibold">
+                          <span
+                            className={`tabular-nums shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                              active
+                                ? 'bg-white/80 dark:bg-black/30'
+                                : 'bg-slate-200/70 dark:bg-black/30'
+                            }`}
+                          >
                             {opt.badge}
                           </span>
                         </div>
-                        <span className="mt-1.5 text-[11px] leading-snug text-slate-400">
+                        <span className="mt-1.5 text-[11px] leading-snug text-slate-600 dark:text-slate-400">
                           {opt.description}
                         </span>
                       </button>
@@ -648,7 +690,7 @@ export function OnboardingWizard() {
                 </div>
 
                 <label className="block min-w-0">
-                  <span className="text-xs font-medium text-slate-300">
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                     Daily Calorie Adjustment (kcal)
                   </span>
                   <input
@@ -660,31 +702,31 @@ export function OnboardingWizard() {
                     required
                     value={calorieAdjustment}
                     onChange={(e) => setCalorieAdjustment(e.target.value)}
-                    className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#0A0C10] px-3.5 py-2 text-base tabular-nums text-white outline-none transition focus:border-[#2EE6A6] sm:text-sm"
+                    className="mt-1.5 min-h-[44px] w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-base tabular-nums text-slate-900 outline-none transition focus:border-[#059669] dark:border-white/10 dark:bg-[#0A0C10] dark:text-white dark:focus:border-[#2EE6A6] sm:text-sm"
                   />
                 </label>
 
                 {preview ? (
-                  <div className="min-w-0 rounded-2xl border border-white/10 bg-[#0F131C]/90 p-3.5">
+                  <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/90 p-3.5 dark:border-white/10 dark:bg-[#0F131C]/90">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="flex items-center gap-1.5 font-medium text-slate-400">
-                        <Flame className="h-3.5 w-3.5 shrink-0 text-[#FFB020]" />
+                      <span className="flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-400">
+                        <Flame className="h-3.5 w-3.5 shrink-0 text-[#D97706] dark:text-[#FFB020]" />
                         <span>Engine Preview ({preview.formula})</span>
                       </span>
-                      <span className="tabular-nums font-semibold text-[#2EE6A6]">
+                      <span className="tabular-nums font-semibold text-[#059669] dark:text-[#2EE6A6]">
                         Target: {preview.targetCalories.toLocaleString()} kcal/day
                       </span>
                     </div>
-                    <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] text-slate-400">
-                      <div className="min-w-0 rounded-xl bg-[#0A0C10] px-3 py-2">
+                    <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="min-w-0 rounded-xl border border-slate-200/70 bg-white px-3 py-2 dark:border-transparent dark:bg-[#0A0C10]">
                         Resting BMR:{' '}
-                        <strong className="tabular-nums text-white">
+                        <strong className="tabular-nums text-slate-900 dark:text-white">
                           {preview.bmr.toLocaleString()} kcal
                         </strong>
                       </div>
-                      <div className="min-w-0 rounded-xl bg-[#0A0C10] px-3 py-2">
+                      <div className="min-w-0 rounded-xl border border-slate-200/70 bg-white px-3 py-2 dark:border-transparent dark:bg-[#0A0C10]">
                         Baseline TDEE:{' '}
-                        <strong className="tabular-nums text-white">
+                        <strong className="tabular-nums text-slate-900 dark:text-white">
                           {preview.baselineTdee.toLocaleString()} kcal
                         </strong>
                       </div>
@@ -698,9 +740,9 @@ export function OnboardingWizard() {
             {error ? (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-2xl border border-[#FF5C6C]/30 bg-[#FF5C6C]/12 px-3.5 py-3 text-xs text-[#FF8A95]"
+                className="flex items-start gap-2 rounded-2xl border border-[#E11D48]/30 bg-[#E11D48]/10 px-3.5 py-3 text-xs text-[#BE123C] dark:border-[#FF5C6C]/30 dark:bg-[#FF5C6C]/12 dark:text-[#FF8A95]"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5C6C]" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48] dark:text-[#FF5C6C]" />
                 <span className="min-w-0 flex-1 break-words leading-relaxed font-medium">
                   {error}
                 </span>
@@ -717,7 +759,7 @@ export function OnboardingWizard() {
                     setStep((prev) => (prev === 3 ? 2 : 1));
                   }}
                   disabled={submitting}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10 disabled:opacity-50"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200/70 disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/10"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back</span>
@@ -730,7 +772,7 @@ export function OnboardingWizard() {
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#2EE6A6] px-5 py-2 text-sm font-bold text-[#081016] transition hover:brightness-110 active:scale-[0.99]"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#2EE6A6] px-5 py-2 text-sm font-bold text-[#081016] shadow-[0_10px_24px_-6px_rgba(5,150,105,0.3)] transition hover:brightness-105 active:scale-[0.99] dark:shadow-none dark:hover:brightness-110"
                 >
                   <span>Continue</span>
                   <ArrowRight className="h-4 w-4" />
@@ -739,7 +781,7 @@ export function OnboardingWizard() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#2EE6A6] px-5 py-2 text-sm font-bold text-[#081016] shadow-[0_0_24px_rgba(46,230,166,0.22)] transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#2EE6A6] px-5 py-2 text-sm font-bold text-[#081016] shadow-[0_10px_24px_-6px_rgba(5,150,105,0.35)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:shadow-[0_0_24px_rgba(46,230,166,0.22)] dark:hover:brightness-110"
                 >
                   {submitting ? (
                     <>
